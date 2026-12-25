@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EKAGRA SADHANA — Smart Student Productivity Platform</title>
+  <meta name="description" content="A smart, web-based platform that helps students improve focus, maintain academic discipline, organize their studies, track attendance, manage assignments, and monitor progress.">
+  <link rel="icon" type="image/webp" href="assets/logo.webp">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Chart.js for Pragati Analytics (Loaded via CDN; has native Canvas fallback if offline) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- ========================================== -->
+  <!-- AUTH SCREEN (LOG IN / SIGN UP)             -->
+  <!-- ========================================== -->
+  <div class="auth-screen-container" id="authScreen" style="display: none;">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo-wrapper">
+          <img src="assets/logo.webp" alt="Ekagra Sadhana Logo" class="auth-hero-logo">
+        </div>
+        <h1 class="auth-title">EKAGRA SADHANA</h1>
+        <div class="auth-subtitle">Your Dedication. Your Growth.</div>
+        <div class="auth-quote-pill">
+          Focus • Plan • Achieve
+        </div>
+      </div>
+
+      <!-- Auth Switcher Tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab-btn active" id="tabAuthSignIn" type="button">Sign In</button>
+        <button class="auth-tab-btn" id="tabAuthSignUp" type="button">Create Account</button>
+      </div>
+
+      <!-- Sign In Form -->
+      <form id="authSignInForm">
+        <div class="form-group">
+          <label class="form-label" for="signInEmail">Student Email</label>
+          <input type="email" class="form-control" id="signInEmail" placeholder="e.g. aditya.sharma@kiit.ac.in" required value="aditya.sharma@kiit.ac.in">
+        </div>
+
+        <div class="form-group">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <label class="form-label" for="signInPassword" style="margin-bottom: 0;">Password</label>
+            <a href="#" onclick="alert('Demo student password is: password123'); return false;" style="font-size: 0.78rem; color: var(--primary); text-decoration: none;">Forgot password?</a>
+          </div>
+          <div class="password-input-wrapper">
+            <input type="password" class="form-control" id="signInPassword" placeholder="Enter password" required value="password123">
+            <button type="button" class="password-toggle-btn" data-for="signInPassword">👁️‍🗨️</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; margin-top: 6px; font-weight: 700;">
+          Sign In to Sadhana →
+        </button>
+
+        <div class="auth-divider">
+          <span>OR QUICK ACCESS</span>
+        </div>
+
+        <button type="button" class="auth-demo-btn" id="authDemoAccessBtn">
+          <span>⚡</span> <span>Explore as Demo Student (1-Click)</span>
+        </button>
+      </form>
+
+      <!-- Sign Up Form (Initially hidden) -->
+      <form id="authSignUpForm" style="display: none;">
+        <div class="form-group">
+          <label class="form-label" for="signUpName">Full Name *</label>
+          <input type="text" class="form-control" id="signUpName" placeholder="e.g. Aditya Sharma" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="signUpCollege">University / College</label>
+            <input type="text" class="form-control" id="signUpCollege" placeholder="e.g. KIIT University">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="signUpCourse">Course / Branch</label>
+            <input type="text" class="form-control" id="signUpCourse" placeholder="e.g. B.Tech CSE">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="signUpSemester">Semester</label>
+            <input type="text" class="form-control" id="signUpSemester" placeholder="e.g. 5th Sem">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="signUpTarget">Target Attendance (%)</label>
+            <input type="number" class="form-control" id="signUpTarget" min="50" max="100" value="75">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="signUpEmail">Email Address *</label>
+          <input type="email" class="form-control" id="signUpEmail" placeholder="e.g. student@university.edu" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="signUpPassword">Password (min. 6 chars) *</label>
+          <div class="password-input-wrapper">
+            <input type="password" class="form-control" id="signUpPassword" placeholder="Create a strong password" required minlength="6">
+            <button type="button" class="password-toggle-btn" data-for="signUpPassword">👁️‍🗨️</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; margin-top: 6px; font-weight: 700;">
+          Create Account & Start Sadhana →
+        </button>
+
+        <div style="text-align: center; margin-top: 14px; font-size: 0.82rem; color: var(--text-muted);">
+          Already have an account? <a href="#" id="authDemoLink" style="color: var(--primary); font-weight: 600;">Try Demo Account</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MAIN APPLICATION CONTAINER                 -->
+  <!-- ========================================== -->
+  <div class="app-container" id="appContainer">
+
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar" id="appSidebar">
+      <div class="brand-section">
+        <img src="assets/logo.webp" alt="Ekagra Sadhana Logo" class="brand-logo-img">
+        <div class="brand-text">
+          <h1>EKAGRA</h1>
+          <span>SADHANA</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a class="nav-item active" data-nav-target="dashboard">
+          <div class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          </div>
+          <span>Dashboard</span>
+        </a>
+
+        <a class="nav-item" data-nav-target="tasks">
+          <div class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          </div>
+          <span>Assignments</span>
+          <span class="badge-count" id="tasksNavBadge">0</span>
+        </a>
+
+        <a class="nav-item" data-nav-target="attendance">
+          <div class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+          </div>
+          <span>Attendance</span>
+        </a>
+
+        <a class="nav-item" data-nav-target="focus">
+          <div class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          </div>
+          <span>Focus Timer</span>
+        </a>
+
+        <a class="nav-item" data-nav-target="planner">
+          <div class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          </div>
+          <span>Study Planner</span>
+        </a>
+
+        <a class="nav-item" data-nav-target="analytics">
+          <div class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          </div>
+          <span>Pragati Analytics</span>
+        </a>
+
+        <a class="nav-item" data-nav-target="settings">
+          <div class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          </div>
+          <span>Settings & Data</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+          <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 6px;">
+            <span>🎓</span> <span id="sidebarStudentName">Aditya Sharma</span>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="AuthManager.logout()" title="Sign Out" style="padding: 2px 8px; font-size: 0.72rem;">Exit</button>
+        </div>
+        <div class="sidebar-card-quote">
+          <strong>Sadhana Principle</strong>
+          <span>"Consistent small efforts defeat sporadic intensity."</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content App Body -->
+    <main class="app-main">
+
+      <!-- Header Navigation Bar -->
+      <header class="app-header">
+        <div class="header-left">
+          <button class="menu-toggle-btn" id="menuToggleBtn" title="Toggle Sidebar">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+          <div class="page-title-box">
+            <h2 id="headerPageTitle">Dashboard</h2>
+            <p id="headerPageSubtitle">Welcome, <span id="dashGreetingName">Student</span>! Your daily focus and academic priorities.</p>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <button class="header-action-btn" onclick="TaskManager.openAddModal()">
+            <span>+</span> <span>New Assignment</span>
+          </button>
+          <button class="header-action-btn theme-toggle-btn" id="themeToggleBtn" title="Toggle Theme">
+            ☀️
+          </button>
+
+          <!-- User Profile Dropdown Pill -->
+          <div class="header-user-menu">
+            <div class="header-user-pill" id="headerUserMenuBtn" title="Student Profile">
+              <div class="user-avatar-circle" id="headerUserAvatar">AS</div>
+              <span class="user-name-text" id="headerUserName">Aditya S.</span>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">▾</span>
+            </div>
+            <div class="header-user-dropdown" id="headerUserDropdown">
+              <div class="dropdown-user-info">
+                <div class="dropdown-user-name" id="dropdownUserName">Aditya Sharma</div>
+                <div class="dropdown-user-college" id="headerUserCollege">KIIT Deemed to be University</div>
+              </div>
+              <button class="dropdown-item" id="viewProfileBtn">
+                <span>👤</span> <span>View Profile</span>
+              </button>
+              <button class="dropdown-item" onclick="App.switchTab('settings')">
+                <span>⚙️</span> <span>Preferences</span>
+              </button>
+              <button class="dropdown-item danger" id="headerLogoutBtn">
+                <span>🚪</span> <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content Area -->
+      <div class="content-area">
+
+        <!-- ========================================== -->
+        <!-- TAB 1: SMART DASHBOARD                     -->
+        <!-- ========================================== -->
+        <section class="tab-pane active" id="tab-dashboard">
+          
+          <!-- Daily Wisdom Banner -->
+          <div class="quote-banner">
+            <div class="quote-content">
+              <div class="quote-icon">🎯</div>
+              <div>
+                <p id="dailyQuoteText">"Ekagrata (One-pointed concentration) transforms effort into mastery."</p>
+                <span id="dailyQuoteAuthor">— Vedic Wisdom</span>
+              </div>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="App.initQuotes()" style="white-space: nowrap;">New Quote</button>
+          </div>
+
+          <!-- Quick Stat Metric Cards -->
+          <div class="stats-grid">
+            <div class="card stat-card">
+              <div class="stat-icon-wrapper stat-icon-primary">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              </div>
+              <div class="stat-info">
+                <div class="stat-value" id="dashTodayStudyHours">0h 0m</div>
+                <div class="stat-label">Study Time Today</div>
+                <div class="stat-subtext">Logged via Focus Timer</div>
+              </div>
+            </div>
+
+            <div class="card stat-card">
+              <div class="stat-icon-wrapper stat-icon-success">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+              </div>
+              <div class="stat-info">
+                <div class="stat-value" id="dashCompletedTasksRatio">0 / 0</div>
+                <div class="stat-label">Assignments Done</div>
+                <div class="stat-subtext">Active academic tasks</div>
+              </div>
+            </div>
+
+            <div class="card stat-card">
+              <div class="stat-icon-wrapper stat-icon-warning">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+              </div>
+              <div class="stat-info">
+                <div class="stat-value" id="dashOverallAttendance">0%</div>
+                <div class="stat-label">Attendance Health</div>
+                <div class="stat-subtext">Across all subjects</div>
+              </div>
+            </div>
+
+            <div class="card stat-card">
+              <div class="stat-icon-wrapper stat-icon-sadhana">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              </div>
+              <div class="stat-info">
+                <div class="stat-value" id="dashStudyStreak">0 Days 🔥</div>
+                <div class="stat-label">Daily Streak</div>
+                <div class="stat-subtext">Consecutive study days</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Action Buttons -->
+          <div class="quick-actions-bar">
+            <button class="btn btn-primary btn-sm" onclick="App.switchTab('focus')">
+              ⏱️ Start Pomodoro Session
+            </button>
+            <button class="btn btn-secondary btn-sm" onclick="TaskManager.openAddModal()">
+              📝 Add Assignment
+            </button>
+            <button class="btn btn-secondary btn-sm" onclick="AttendanceTracker.openAddModal()">
+              🎓 Add Subject
+            </button>
+            <button class="btn btn-secondary btn-sm" onclick="StudyPlanner.openAddModal()">
+              📅 Add Study Block
+            </button>
+          </div>
+
+          <!-- Dashboard Main Dual Grid -->
+          <div class="dashboard-main-grid">
+            
+            <!-- Left: Urgent & Upcoming Deadlines -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">⚠️ Priority Deadlines &amp; Tasks</h3>
+                  <p class="card-subtitle">Assignments requiring your immediate attention</p>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="App.switchTab('tasks')">View All</button>
+              </div>
+              <div id="dashUrgentTasksList" style="display: flex; flex-direction: column; gap: 10px;">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+
+            <!-- Right: Attendance Health Overview -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">🛡️ Attendance Health</h3>
+                  <p class="card-subtitle">Subject criteria compliance</p>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="App.switchTab('attendance')">Manage</button>
+              </div>
+              <div id="dashAttendanceSummary">
+                <!-- Dynamically populated -->
+              </div>
+              <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 10px; line-height: 1.4;">
+                Maintain 75%+ attendance to stay fully compliant with university eligibility standards.
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: ASSIGNMENT & TASK MANAGER           -->
+        <!-- ========================================== -->
+        <section class="tab-pane" id="tab-tasks">
+          
+          <div class="tasks-toolbar">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" class="form-control" id="taskSearchInput" placeholder="Search tasks, subjects, notes...">
+            </div>
+
+            <div class="filters-group">
+              <button class="btn btn-secondary btn-sm active" data-task-filter="all">All</button>
+              <button class="btn btn-secondary btn-sm" data-task-filter="pending">Pending</button>
+              <button class="btn btn-secondary btn-sm" data-task-filter="completed">Completed</button>
+              <button class="btn btn-secondary btn-sm" data-task-filter="overdue">Overdue</button>
+
+              <select class="form-select" id="taskPriorityFilter" style="width: auto; padding: 6px 12px; font-size: 0.82rem;">
+                <option value="all">Priority: All</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+
+              <select class="form-select" id="taskSortSelect" style="width: auto; padding: 6px 12px; font-size: 0.82rem;">
+                <option value="deadline">Sort: Deadline</option>
+                <option value="priority">Sort: Priority</option>
+                <option value="created">Sort: Recently Added</option>
+              </select>
+
+              <button class="btn btn-primary btn-sm" onclick="TaskManager.openAddModal()">+ Add Task</button>
+              <button class="btn btn-outline btn-sm" id="clearCompletedTasksBtn" title="Clear completed tasks">Clear Done</button>
+            </div>
+          </div>
+
+          <div class="task-list" id="taskListContainer">
+            <!-- Dynamically populated list -->
+          </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: ATTENDANCE TRACKER & CALCULATOR     -->
+        <!-- ========================================== -->
+        <section class="tab-pane" id="tab-attendance">
+          
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 700;">Subject Attendance &amp; Target Margins</h3>
+              <p style="font-size: 0.84rem; color: var(--text-muted);">
+                Live predictive calculator: see consecutive classes needed or safe bunks available.
+              </p>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="AttendanceTracker.openAddModal()">
+              + Add New Subject
+            </button>
+          </div>
+
+          <div class="attendance-grid" id="attendanceGridContainer">
+            <!-- Dynamically populated subjects -->
+          </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: EKAGRA FOCUS TIMER (POMODORO)       -->
+        <!-- ========================================== -->
+        <section class="tab-pane" id="tab-focus">
+          
+          <div class="timer-container card">
+            
+            <!-- Mode Switcher -->
+            <div class="timer-mode-selector">
+              <button class="timer-mode-btn active" data-timer-mode="focus">Focus (25m)</button>
+              <button class="timer-mode-btn" data-timer-mode="shortBreak">Short Break (5m)</button>
+              <button class="timer-mode-btn" data-timer-mode="longBreak">Long Break (15m)</button>
+            </div>
+
+            <!-- Subject Selector -->
+            <div style="margin-bottom: 24px; width: 100%; max-width: 320px;">
+              <select class="form-select" id="timerSubjectSelect" style="text-align: center; font-weight: 600;">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+
+            <!-- Animated SVG Circular Countdown Timer -->
+            <div class="timer-visual-circle">
+              <svg class="timer-svg" viewBox="0 0 300 300">
+                <circle class="timer-circle-bg" cx="150" cy="150" r="130"></circle>
+                <circle class="timer-circle-progress" id="timerProgressCircle" cx="150" cy="150" r="130" stroke-dasharray="816.8" stroke-dashoffset="0"></circle>
+              </svg>
+              <div class="timer-display-inner">
+                <div class="timer-clock" id="timerClockDisplay">25:00</div>
+                <div class="timer-label" id="timerModeLabel">Focus Session</div>
+              </div>
+            </div>
+
+            <!-- Controls (Play, Pause, Reset, Skip) -->
+            <div class="timer-controls">
+              <button class="timer-sub-btn" id="timerResetBtn" title="Reset Timer">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+              </button>
+              
+              <button class="timer-main-btn" id="timerPlayPauseBtn" title="Start/Pause">
+                ▶️
+              </button>
+
+              <button class="timer-sub-btn" id="timerSkipBtn" title="Skip Session">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+              </button>
+            </div>
+
+            <!-- Sacred ॐ Om Sound Ambient Focus Module -->
+            <div class="om-sound-card">
+              <div class="om-card-header">
+                <div class="om-title-group">
+                  <div class="om-emblem-badge">ॐ</div>
+                  <div>
+                    <div class="om-card-title">
+                      <span>Sacred Om Focus Resonance</span>
+                      <div class="om-wave-visualizer" id="omWaveVisualizer">
+                        <div class="om-wave-bar"></div>
+                        <div class="om-wave-bar"></div>
+                        <div class="om-wave-bar"></div>
+                        <div class="om-wave-bar"></div>
+                        <div class="om-wave-bar"></div>
+                      </div>
+                    </div>
+                    <div class="om-card-subtitle">
+                      136.1 Hz Cosmic A-U-M acoustic frequency for deep meditative flow
+                    </div>
+                  </div>
+                </div>
+
+                <div class="om-status-pill" id="omStatusPill">○ Ready to resonate</div>
+              </div>
+
+              <!-- Main Start / Stop Button and Presets -->
+              <div class="om-controls-row">
+                <button class="om-toggle-btn" id="omSoundToggleBtn" type="button">
+                  <span>ॐ</span> <span>Start Om Sound</span>
+                </button>
+
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                  <select class="form-select" id="omSoundModeSelect" style="width: auto; padding: 8px 14px; font-size: 0.84rem; font-weight: 600;">
+                    <option value="drone">🕉️ Continuous 136.1 Hz Om Drone</option>
+                    <option value="pulse">🌊 A-U-M Meditative Swells (8s)</option>
+                    <option value="bowl">🔔 Tibetan Singing Bowl Harmonics</option>
+                  </select>
+
+                  <div class="om-volume-box">
+                    <span style="font-size: 0.9rem;" title="Volume">🔊</span>
+                    <input type="range" id="omSoundVolumeSlider" min="0" max="1" step="0.05" value="0.65" style="width: 80px; accent-color: var(--accent-sadhana); cursor: pointer;">
+                    <span id="omSoundVolumeVal" style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); min-width: 32px;">65%</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sync with Focus Timer Toggle -->
+              <div style="display: flex; align-items: center; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(245, 158, 11, 0.2); font-size: 0.82rem; color: var(--text-secondary);">
+                <input type="checkbox" id="omSoundAutoSyncCheckbox" checked style="accent-color: var(--accent-sadhana); cursor: pointer;">
+                <label for="omSoundAutoSyncCheckbox" style="cursor: pointer;">
+                  Auto-sync: Play Om sound automatically during Focus sprints and pause during breaks
+                </label>
+              </div>
+            </div>
+
+            <!-- Today's Focus Session History Log -->
+            <div style="width: 100%; text-align: left; border-top: 1px solid var(--border-subtle); padding-top: 24px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <h4 style="font-size: 0.95rem; font-weight: 700;">Today's Focus Log</h4>
+                <div style="font-size: 0.82rem; color: var(--text-muted);">
+                  Total: <strong id="timerTodayMinutes" style="color: var(--primary);">0h 0m</strong>
+                </div>
+              </div>
+              <div id="timerSessionLogList" style="display: flex; flex-direction: column; gap: 8px;">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 5: STUDY PLANNER                       -->
+        <!-- ========================================== -->
+        <section class="tab-pane" id="tab-planner">
+          
+          <div class="planner-header-bar">
+            <div>
+              <h3 style="font-size: 1.15rem; font-weight: 700;">Daily &amp; Weekly Time Blocks</h3>
+              <p style="font-size: 0.84rem; color: var(--text-muted);" id="plannerDaySummary">
+                Scheduled study sessions
+              </p>
+            </div>
+
+            <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+              <div class="day-tabs">
+                <button class="day-tab-btn" data-planner-day="Monday">Mon</button>
+                <button class="day-tab-btn" data-planner-day="Tuesday">Tue</button>
+                <button class="day-tab-btn" data-planner-day="Wednesday">Wed</button>
+                <button class="day-tab-btn" data-planner-day="Thursday">Thu</button>
+                <button class="day-tab-btn" data-planner-day="Friday">Fri</button>
+                <button class="day-tab-btn" data-planner-day="Saturday">Sat</button>
+                <button class="day-tab-btn" data-planner-day="Sunday">Sun</button>
+              </div>
+
+              <button class="btn btn-primary btn-sm" onclick="StudyPlanner.openAddModal()">
+                + Add Block
+              </button>
+            </div>
+          </div>
+
+          <div class="planner-schedule-grid" id="plannerScheduleContainer">
+            <!-- Dynamically populated time blocks -->
+          </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 6: PRAGATI ANALYTICS                   -->
+        <!-- ========================================== -->
+        <section class="tab-pane" id="tab-analytics">
+          
+          <!-- Key Metrics Row -->
+          <div class="stats-grid" style="margin-bottom: 24px;">
+            <div class="card stat-card">
+              <div class="stat-icon-wrapper stat-icon-primary">📊</div>
+              <div class="stat-info">
+                <div class="stat-value" id="metricWeeklyHours">0 hrs</div>
+                <div class="stat-label">Last 7 Days Study Time</div>
+              </div>
+            </div>
+
+            <div class="card stat-card">
+              <div class="stat-icon-wrapper stat-icon-success">🎯</div>
+              <div class="stat-info">
+                <div class="stat-value" id="metricTaskRate">0%</div>
+                <div class="stat-label">Task Completion Rate</div>
+              </div>
+            </div>
+
+            <div class="card stat-card">
+              <div class="stat-icon-wrapper stat-icon-warning">🎓</div>
+              <div class="stat-info">
+                <div class="stat-value" id="metricAttendanceAvg">0%</div>
+                <div class="stat-label">Overall Attendance</div>
+              </div>
+            </div>
+
+            <div class="card stat-card">
+              <div class="stat-icon-wrapper stat-icon-sadhana">🔥</div>
+              <div class="stat-info">
+                <div class="stat-value" id="metricStudyStreak">0 Days</div>
+                <div class="stat-label">Current Streak</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Dual Grid -->
+          <div class="analytics-grid">
+            
+            <!-- Chart 1: Study Hours Trend -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title">📈 Daily Study Hours (Last 7 Days)</h4>
+                  <p class="card-subtitle">Dedicated Pomodoro focus duration</p>
+                </div>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="studyHoursChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Chart 2: Task Status Distribution -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title">🍩 Assignment Status Breakdown</h4>
+                  <p class="card-subtitle">Completed, pending, and overdue tasks</p>
+                </div>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="taskDistributionChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Chart 3: Subject Attendance vs Benchmark -->
+            <div class="card analytics-full-width">
+              <div class="card-header">
+                <div>
+                  <h4 class="card-title">📊 Subject Attendance vs Target Benchmark</h4>
+                  <p class="card-subtitle">Comparing each subject percentage against required criteria</p>
+                </div>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="subjectAttendanceChart"></canvas>
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 7: SETTINGS & DATA MANAGEMENT          -->
+        <!-- ========================================== -->
+        <section class="tab-pane" id="tab-settings">
+          
+          <div style="max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px;">
+            
+            <!-- Preferences Card -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">⚙️ Academic &amp; Focus Preferences</h3>
+                  <p class="card-subtitle">Tailor timers and targets to your institution's requirements</p>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="settingsAttendanceTarget">Default Attendance Target (%)</label>
+                  <input type="number" class="form-control" id="settingsAttendanceTarget" min="50" max="100" value="75">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="settingsFocusDuration">Focus Session Length (minutes)</label>
+                  <input type="number" class="form-control" id="settingsFocusDuration" min="10" max="90" value="25">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="settingsShortBreakDuration">Short Break Length (minutes)</label>
+                  <input type="number" class="form-control" id="settingsShortBreakDuration" min="1" max="20" value="5">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="settingsLongBreakDuration">Long Break Length (minutes)</label>
+                  <input type="number" class="form-control" id="settingsLongBreakDuration" min="5" max="45" value="15">
+                </div>
+              </div>
+
+              <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 6px;">
+                <input type="checkbox" id="settingsSoundEnabled" style="width: 18px; height: 18px; cursor: pointer;">
+                <label for="settingsSoundEnabled" style="font-size: 0.9rem; font-weight: 600; cursor: pointer;">
+                  Enable harmonic synthesized chime sound on session transitions
+                </label>
+              </div>
+
+              <div style="margin-top: 14px;">
+                <button class="btn btn-primary btn-sm" id="saveSettingsBtn">Save Preferences</button>
+              </div>
+            </div>
+
+            <!-- Data Management & Backups -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">📦 Data Management &amp; Backups</h3>
+                  <p class="card-subtitle">Export your records for submission or transfer to another device</p>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                  <button class="btn btn-secondary btn-sm" id="exportDataBtn">
+                    📥 Export All Data (JSON)
+                  </button>
+                  <label class="btn btn-secondary btn-sm" style="margin: 0; cursor: pointer;">
+                    📤 Import Backup (JSON)
+                    <input type="file" id="importFileInput" accept=".json" style="display: none;">
+                  </label>
+                </div>
+
+                <div style="border-top: 1px solid var(--border-subtle); padding-top: 16px; display: flex; gap: 12px; flex-wrap: wrap;">
+                  <button class="btn btn-outline btn-sm" id="resetDemoDataBtn">
+                    🔄 Reset / Load Sample Student Data
+                  </button>
+                  <button class="btn btn-danger btn-sm" id="clearAllDataBtn">
+                    🗑️ Wipe All Local Data
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- About Card -->
+            <div class="card">
+              <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 6px;">About EKAGRA SADHANA</h4>
+              <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
+                Ekagra Sadhana is an open, client-side academic management platform designed to help students cultivate focus (Ekagrata) and disciplined study habits (Sadhana). Built cleanly with semantic HTML5, CSS3, modern JavaScript, Chart.js, and browser localStorage.
+              </p>
+            </div>
+
+          </div>
+
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="mobile-nav-bar">
+    <a class="mobile-nav-item active" data-nav-target="dashboard">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+      <span>Home</span>
+    </a>
+    <a class="mobile-nav-item" data-nav-target="tasks">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+      <span>Tasks</span>
+    </a>
+    <a class="mobile-nav-item" data-nav-target="attendance">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+      <span>Classes</span>
+    </a>
+    <a class="mobile-nav-item" data-nav-target="focus">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+      <span>Focus</span>
+    </a>
+    <a class="mobile-nav-item" data-nav-target="analytics">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+      <span>Pragati</span>
+    </a>
+  </nav>
+
+  <!-- ========================================== -->
+  <!-- MODALS                                     -->
+  <!-- ========================================== -->
+
+  <!-- Modal 1: Add/Edit Assignment -->
+  <div class="modal-backdrop" id="taskModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="taskModalTitle">Add New Assignment</h3>
+        <button class="modal-close-btn" type="button">&times;</button>
+      </div>
+      <form id="taskForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="taskTitle">Assignment / Task Title *</label>
+            <input type="text" class="form-control" id="taskTitle" placeholder="e.g. Implement Dijkstra's Algorithm in C++" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="taskSubject">Subject</label>
+              <select class="form-select" id="taskSubject">
+                <!-- Dynamically populated -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="taskPriority">Priority</label>
+              <select class="form-select" id="taskPriority">
+                <option value="High">🔴 High Priority</option>
+                <option value="Medium" selected>🟡 Medium Priority</option>
+                <option value="Low">🟢 Low Priority</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="taskDueDate">Deadline Date &amp; Time</label>
+            <input type="datetime-local" class="form-control" id="taskDueDate">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="taskDescription">Notes &amp; Submission Instructions</label>
+            <textarea class="form-control" id="taskDescription" rows="3" placeholder="Provide notes, textbook chapter references, or submission portals..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-modal-close>Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Assignment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Add/Edit Subject Attendance -->
+  <div class="modal-backdrop" id="subjectModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="subjectModalTitle">Add Subject Attendance</h3>
+        <button class="modal-close-btn" type="button">&times;</button>
+      </div>
+      <form id="subjectForm">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="subjectName">Subject Name *</label>
+              <input type="text" class="form-control" id="subjectName" placeholder="e.g. Operating Systems" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="subjectCode">Course Code</label>
+              <input type="text" class="form-control" id="subjectCode" placeholder="e.g. CS303">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="subjectAttended">Classes Attended</label>
+              <input type="number" class="form-control" id="subjectAttended" min="0" value="0" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="subjectTotal">Total Classes Held</label>
+              <input type="number" class="form-control" id="subjectTotal" min="0" value="0" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="subjectTarget">Target Attendance Percentage (%)</label>
+            <input type="number" class="form-control" id="subjectTarget" min="50" max="100" value="75">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-modal-close>Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Subject</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Add Study Planner Block -->
+  <div class="modal-backdrop" id="plannerModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Schedule Study Block</h3>
+        <button class="modal-close-btn" type="button">&times;</button>
+      </div>
+      <form id="plannerForm">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="planDay">Day of Week</label>
+              <select class="form-select" id="planDay">
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+                <option value="Saturday">Saturday</option>
+                <option value="Sunday">Sunday</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="planSubject">Subject</label>
+              <select class="form-select" id="planSubject">
+                <!-- Dynamically populated -->
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="planStartTime">Start Time</label>
+              <input type="time" class="form-control" id="planStartTime" value="10:00" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="planEndTime">End Time</label>
+              <input type="time" class="form-control" id="planEndTime" value="11:30" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="planTopic">Topic / Study Goals *</label>
+            <input type="text" class="form-control" id="planTopic" placeholder="e.g. Solve Knapsack 0/1 problems &amp; dynamic programming" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-modal-close>Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Add Block</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Student Profile Modal -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Student Profile</h3>
+        <button class="modal-close-btn" type="button">&times;</button>
+      </div>
+      <div class="modal-body" id="profileModalBody">
+        <!-- Dynamically populated by AuthManager -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-modal-close>Close</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="AuthManager.logout()">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Application Logic Scripts -->
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/attendance.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/planner.js"></script>
+  <script src="js/analytics.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
